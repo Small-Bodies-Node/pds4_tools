@@ -15,6 +15,7 @@ from .widgets.tree import TreeView
 
 from ..reader.table_objects import TableStructure, Meta_Field
 from ..reader.data import PDS_array
+from ..utils.compat import OrderedDict
 from ..utils.helpers import is_array_like
 from ..utils.logging import logger_init
 
@@ -729,8 +730,15 @@ class FieldDefinitionToolTip(ToolTip):
         text_pad = Text(frame, wrap='word', width=max_line_width, relief='flat',
                         highlightthickness=0, bd=0, bg='#ffffe0')
 
+        # Keep the unit near the field name even when the description wraps to many lines.
+        if 'unit' in meta_data:
+            display_meta = OrderedDict((key, meta_data[key]) for key in ('name', 'unit') if key in meta_data)
+            display_meta.update(meta_data)
+        else:
+            display_meta = meta_data
+
         # Create tree view for meta data inside text_pad
-        TreeView(text_pad, meta_data,
+        TreeView(text_pad, display_meta,
                  header_font=Window.get_font(weight='bold'),
                  key_font=Window.get_font(weight='underline'),
                  value_font=Window.get_font(name='monospace'),
