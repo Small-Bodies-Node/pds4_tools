@@ -398,6 +398,9 @@ installations of Python. To enable Image View and Plot View, you must
 also have recent versions of `Matplotlib <http://matplotlib.org>`_
 installed.
 
+In Image View, the Unit box next to the pixel Value shows the unit from
+the array's label, when one is specified.
+
 1.4  API
 --------
 

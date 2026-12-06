@@ -975,7 +975,7 @@ class ImageViewWindow(DataViewWindow):
                                         variable=self._menu_options['orientation'], **storage_opts)
 
     # Draws the header box, which contains the name of the structure, the current frame, the pixel location
-    # that the mouse pointer is over and that pixel's value
+    # that the mouse pointer is over, that pixel's value, and the unit when specified
     def _draw_header(self):
 
         header_box = Frame(self._header, height=82, bg=self.get_bg('gray'))
@@ -1028,7 +1028,7 @@ class ImageViewWindow(DataViewWindow):
         e = Entry(frame_num_box, textvariable=frame_num, **entry_params)
         e.pack(side='left', padx=(10, 10))
 
-        # Add the header line containing X, Y and pixel value
+        # Add the header line containing X, Y, pixel value and its optional unit
         pixel_line_box = Frame(header_box, **line_box_params)
         pixel_line_box.pack(side='top', anchor='w', pady=(0, 4))
 
@@ -1072,6 +1072,24 @@ class ImageViewWindow(DataViewWindow):
         self._header_widgets['value'] = pixel_value
         e = Entry(value_box, textvariable=pixel_value, width=14, **entry_params)
         e.pack(side='left', padx=(10, 10))
+
+        unit = self.meta_data['Element_Array'].get('unit')
+        if unit is not None and unit != '':
+            w = Label(pixel_line_box, text='Unit', bg=self.get_bg('gray'))
+            w.pack(side='left', padx=(10, 5))
+
+            unit_box = Frame(pixel_line_box, height=25, **value_box_params)
+            unit_box.pack(side='left')
+
+            w = Label(unit_box, text=unit, bg=self.get_bg('gray'))
+            w.pack(side='left', padx=(10, 10))
+
+            # Widen the initial window if its default width would clip the unit.
+            self._widget.update_idletasks()
+            header_width = min(pixel_line_box.winfo_reqwidth(), self._get_screen_size()[0])
+            if header_width > self._win_dimensions['width']:
+                self._add_to_window_dimensions(width=header_width - self._win_dimensions['width'])
+                self._center_window()
 
         divider = Frame(header_box, height=1, bg='#737373')
         divider.pack(side='bottom', fill='x', expand=1)
