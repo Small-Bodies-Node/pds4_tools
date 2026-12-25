@@ -159,6 +159,9 @@ def pds4_read(filename, quiet=False, lazy_load=False, no_scale=False, decode_str
             The XML for a label is also accessible via the label attribute,
             either the entire label or for each PDS4 data structure.
 
+            Original label path or URL:
+                >>> struct_list.label.file_path
+
             Entire label:
                 >>> struct_list.label
 
@@ -193,6 +196,7 @@ def pds4_read(filename, quiet=False, lazy_load=False, no_scale=False, decode_str
     logger.info('Processing label: ' + filename)
     reified_filename = download_file(filename) if is_supported_url(filename) else filename
     label = Label.from_file(reified_filename)
+    label.file_path = filename  # Keep the original URL, not the temporary cache filename.
 
     # Read and extract all the PDS4 data structures specified in this label
     structures = read_structures(label, filename, lazy_load=lazy_load, no_scale=no_scale,

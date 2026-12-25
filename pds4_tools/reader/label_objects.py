@@ -50,6 +50,12 @@ class Label(object):
             in this object will be the convenient_root or unmodified_root. Must be one of
             'convenient' or 'unmodified'. Defaults to convenient.
 
+        Attributes
+        ----------
+        file_path : str or unicode, or None
+            Original path or URL supplied when reading this label, without normalization.
+            Copies and subelements retain it. A label built from XML elements has no source path.
+
         Examples
         --------
 
@@ -72,6 +78,8 @@ class Label(object):
 
         See method descriptions for more info.
     """
+
+    file_path = None
 
     def __init__(self, convenient_root=None, unmodified_root=None,
                  convenient_namespace_map=None, unmodified_namespace_map=None, default_root='convenient'):
@@ -106,9 +114,15 @@ class Label(object):
             Subelement of label.
         """
 
-        return Label(self._convenient_root[key], self._unmodified_root[key],
-                     self._convenient_namespace_map, self._unmodified_namespace_map,
-                     default_root=self.default_root)
+        return self._sub_label(self._convenient_root[key], self._unmodified_root[key])
+
+    def _sub_label(self, convenient_root, unmodified_root):
+        """ Wrap a paired subelement while retaining its source label path. """
+
+        label = Label(convenient_root, unmodified_root, self._convenient_namespace_map,
+                      self._unmodified_namespace_map, default_root=self.default_root)
+        label.file_path = self.file_path
+        return label
 
     def __repr__(self):
         """
@@ -165,6 +179,7 @@ class Label(object):
                   convenient_namespace_map=convenient_namespace_map,
                   unmodified_namespace_map=unmodified_namespace_map,
                   default_root=default_root)
+        obj.file_path = filename
 
         return obj
 
@@ -382,12 +397,11 @@ class Label(object):
             unmodified = self._resolve_unmodified(unmodified)
 
             other_element = self._find_other_element(found_element, unmodified)
-            args = [self._convenient_namespace_map, self._unmodified_namespace_map, self._default_root]
 
             if unmodified:
-                label = Label(other_element, found_element, *args)
+                label = self._sub_label(other_element, found_element)
             else:
-                label = Label(found_element, other_element, *args)
+                label = self._sub_label(found_element, other_element)
 
             found_element = label
 
@@ -451,12 +465,11 @@ class Label(object):
             for element in found_elements:
 
                 other_element = self._find_other_element(element, unmodified)
-                args = [self._convenient_namespace_map, self._unmodified_namespace_map, self._default_root]
 
                 if unmodified:
-                    label = Label(other_element, element, *args)
+                    label = self._sub_label(other_element, element)
                 else:
-                    label = Label(element, other_element, *args)
+                    label = self._sub_label(element, other_element)
 
                 labels.append(label)
 
@@ -773,6 +786,7 @@ class Label(object):
                                           convenient_namespace_map=convenient_map,
                                           unmodified_namespace_map=unmodified_map,
                                           default_root=self.default_root)
+            copied_label.file_path = self.file_path
 
             return copied_label
 
